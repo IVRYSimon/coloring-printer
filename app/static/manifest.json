@@ -1,0 +1,19 @@
+{
+  "name": "MalDruck",
+  "short_name": "MalDruck",
+  "description": "Ausmalbilder drucken leicht gemacht",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#faf7f2",
+  "theme_color": "#e8594f",
+  "lang": "de",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/static/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

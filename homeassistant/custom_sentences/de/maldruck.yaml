@@ -1,0 +1,93 @@
+# ============================================
+# MalDruck - Custom Sentences für HA Assist
+# ============================================
+# 
+# Datei ablegen unter:
+#   config/custom_sentences/de/maldruck.yaml
+#
+# Damit kann deine Tochter per Sprache sagen:
+#   "Drucke ein Ausmalbild"
+#   "Ich will ein Tierbild ausmalen"
+#   "Drucke mir ein Prinzessinnenbild"
+#   "Wie viele Ausmalbilder gibt es?"
+#
+
+language: "de"
+
+intents:
+  MalDruckPrint:
+    data:
+      - sentences:
+          - "drucke ein ausmalbild"
+          - "drucke mir ein ausmalbild"
+          - "ich will ein ausmalbild"
+          - "ich möchte ein ausmalbild"
+          - "ausmalbild drucken"
+          - "ausmalbild bitte"
+          - "drucke ein bild zum ausmalen"
+          - "ich will ausmalen"
+          - "ein bild zum ausmalen bitte"
+          - "drucke ein malbild"
+          - "malbild drucken"
+          - "gib mir ein ausmalbild"
+          - "neues ausmalbild"
+          - "noch ein ausmalbild"
+
+  MalDruckCategoryPrint:
+    data:
+      - sentences:
+          - "drucke ein {category} ausmalbild"
+          - "drucke mir ein {category} bild"
+          - "ich will ein {category} ausmalen"
+          - "ich möchte ein {category} bild"
+          - "{category} ausmalbild drucken"
+          - "{category} bild bitte"
+          - "ein {category} bild zum ausmalen"
+          - "drucke ein {category} malbild"
+
+  MalDruckStatus:
+    data:
+      - sentences:
+          - "wie viele ausmalbilder gibt es"
+          - "wie viele bilder gibt es"
+          - "wie viele bilder habe ich heute gedruckt"
+          - "wie viele ausmalbilder habe ich"
+          - "maldruck status"
+          - "ausmalbilder status"
+          - "darf ich noch drucken"
+
+lists:
+  category:
+    values:
+      - in: "tier"
+        out: "Tiere"
+      - in: "tiere"
+        out: "Tiere"
+      - in: "prinzessin"
+        out: "Prinzessinnen"
+      - in: "prinzessinnen"
+        out: "Prinzessinnen"
+      - in: "einhorn"
+        out: "Einhoerner"
+      - in: "einhörner"
+        out: "Einhoerner"
+      - in: "auto"
+        out: "Fahrzeuge"
+      - in: "fahrzeug"
+        out: "Fahrzeuge"
+      - in: "dinosaurier"
+        out: "Dinosaurier"
+      - in: "dino"
+        out: "Dinosaurier"
+      - in: "blume"
+        out: "Blumen"
+      - in: "blumen"
+        out: "Blumen"
+      - in: "mandala"
+        out: "Mandalas"
+      - in: "weihnachten"
+        out: "Weihnachten"
+      - in: "ostern"
+        out: "Ostern"
+      - in: "halloween"
+        out: "Halloween"

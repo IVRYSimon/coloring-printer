@@ -1,0 +1,9 @@
+.git
+.gitignore
+README.md
+homeassistant/
+docker-compose*.yml
+*.md
+__pycache__
+*.pyc
+.env

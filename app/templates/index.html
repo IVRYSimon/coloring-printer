@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>🎨 MalDruck</title>
+
+    <!-- Prevent flash of wrong theme before first paint -->
+    <script>(function(){var t=localStorage.getItem('maldruck_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}());</script>
+
+    <!-- PWA -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#e8594f">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="MalDruck">
+    <link rel="apple-touch-icon" href="/static/icon.svg">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Fredoka+One&display=swap" rel="stylesheet">
+    <style>
+        /* ============================================================
+           CSS Custom Properties — Light (default)
+           ============================================================ */
+        :root {
+            --bg: #faf7f2;
+            --card-bg: #ffffff;
+            --primary: #e8594f;
+            --primary-hover: #d4443a;
+            --secondary: #4a9ebb;
+            --secondary-hover: #3a8eab;
+            --accent-yellow: #f4c542;
+            --accent-green: #6bc07f;
+            --accent-purple: #9b7ed8;
+            --text: #3a3535;
+            --text-light: #8a8585;
+            --border: #ece7e0;
+            --shadow: 0 2px 12px rgba(58,53,53,0.08);
+            --shadow-hover: 0 6px 24px rgba(58,53,53,0.16);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --placeholder-bg: linear-gradient(135deg, #f8f4ee, #ece7df);
+            --printing-overlay-bg: rgba(255,255,255,0.94);
+            --modal-scrim: rgba(58,53,53,0.5);
+            --fav-active-bg: #fef3c7;
+            --fav-active-color: #d97706;
+            --search-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%238a8585' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0'/%3E%3C/svg%3E");
+            /* Heatmap colors */
+            --heat-0: #ece7e0;
+            --heat-1: #b7e4c7;
+            --heat-2: #52b788;
+            --heat-3: #2d6a4f;
+            --heat-4: #1b4332;
+            color-scheme: light dark;
+        }
+
+        /* ============================================================
+           Dark mode — auto (system preference)
+           ============================================================ */
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) {
+                --bg: #181614;
+                --card-bg: #242120;
+                --text: #f0ece6;
+                --text-light: #9a9590;
+                --border: #3a3532;
+                --shadow: 0 2px 12px rgba(0,0,0,0.45);
+                --shadow-hover: 0 6px 24px rgba(0,0,0,0.65);
+                --placeholder-bg: linear-gradient(135deg, #2a2622, #1e1c1a);
+                --printing-overlay-bg: rgba(18,16,14,0.96);
+                --modal-scrim: rgba(0,0,0,0.65);
+                --fav-active-bg: #3d2f0a;
+                --fav-active-color: #f4c542;
+                --search-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%239a9590' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0'/%3E%3C/svg%3E");
+                --heat-0: #1d2129;
+                --heat-1: #0e4429;
+                --heat-2: #006d32;
+                --heat-3: #26a641;
+                --heat-4: #39d353;
+                color-scheme: dark;
+            }
+        }
+
+        /* ============================================================
+           Dark mode — forced
+           ============================================================ */
+        :root[data-theme="dark"] {
+            --bg: #181614;
+            --card-bg: #242120;
+            --text: #f0ece6;
+            --text-light: #9a9590;
+            --border: #3a3532;
+            --shadow: 0 2px 12px rgba(0,0,0,0.45);
+            --shadow-hover: 0 6px 24px rgba(0,0,0,0.65);
+            --placeholder-bg: linear-gradient(135deg, #2a2622, #1e1c1a);
+            --printing-overlay-bg: rgba(18,16,14,0.96);
+            --modal-scrim: rgba(0,0,0,0.65);
+            --fav-active-bg: #3d2f0a;
+            --fav-active-color: #f4c542;
+            --search-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%239a9590' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0'/%3E%3C/svg%3E");
+            --heat-0: #1d2129;
+            --heat-1: #0e4429;
+            --heat-2: #006d32;
+            --heat-3: #26a641;
+            --heat-4: #39d353;
+            color-scheme: dark;
+        }
+
+        /* ============================================================
+           Reset & Base
+           ============================================================ */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            transition: background 0.25s, color 0.25s;
+        }
+
+        .hidden { display: none !important; }
+
+        /* ============================================================
+           Header
+           ============================================================ */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, #f07060 50%, var(--accent-yellow) 100%);
+            padding: 1.1rem 1.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            box-shadow: 0 4px 20px rgba(232,89,79,0.28);
+            position: sticky;
+            top: 0;
+            z-index: 300;
+        }
+
+        .header-left  { display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap; }
+
+        .logo {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.9rem;
+            color: #fff;
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.1);
+            line-height: 1;
+        }
+
+        .header-stats { display: flex; gap: 0.5rem; align-items: center; }
+
+        .stat-badge {
+            background: rgba(255,255,255,0.22);
+            color: #fff;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            -webkit-backdrop-filter: blur(4px);
+            backdrop-filter: blur(4px);
+        }
+
+        .header-actions { display: flex; gap: 0.5rem; align-items: center; }
+
+        /* ============================================================
+           Buttons
+           ============================================================ */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-hero {
+            background: #fff;
+            color: var(--primary);
+            font-size: 1rem;
+            padding: 0.7rem 1.4rem;
+            border-radius: 50px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.14);
+        }
+        .btn-hero:hover  { transform: translateY(-2px) scale(1.03); box-shadow: 0 6px 24px rgba(0,0,0,0.2); }
+        .btn-hero:active { transform: scale(0.97); }
+
+        .btn-icon {
+            background: rgba(255,255,255,0.18);
+            color: #fff;
+            padding: 0.55rem;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            justify-content: center;
+            font-size: 1rem;
+        }
+        .btn-icon:hover  { background: rgba(255,255,255,0.35); }
+        .btn-icon.active-mode { background: rgba(255,255,255,0.5); outline: 2px solid #fff; }
+
+        .btn-primary   { background: var(--primary);   color: #fff; }
+        .btn-primary:hover  { background: var(--primary-hover); }
+        .btn-secondary { background: var(--secondary); color: #fff; }
+        .btn-secondary:hover { background: var(--secondary-hover); }
+        .btn-warning   { background: var(--accent-yellow); color: var(--text); }
+        .btn-warning:hover { filter: brightness(0.95); }
+        .btn-outline   { background: transparent; color: var(--text); border: 2px solid var(--border); }
+        .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+        .btn-danger    { background: var(--primary); color: #fff; }
+        .btn-danger:hover { background: var(--primary-hover); }
+        .btn-outline-inverse {
+            background: transparent;
+            border: 2px solid rgba(255,255,255,0.5);
+            color: #fff;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+        }
+        .btn-outline-inverse:hover { border-color: #fff; }
+        .btn-sm { padding: 0.2rem 0.55rem; font-size: 0.75rem; margin-left: 0.4rem; }
+
+        /* ============================================================
+           Thumbnail Progress Banner
+           ============================================================ */
+        .thumb-banner {
+            background: linear-gradient(90deg, var(--secondary), var(--accent-purple));
+            color: #fff;
+            padding: 0.45rem 1.8rem;
+            font-size: 0.85rem;
+            font-weight: 700;
+            display: none;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        .thumb-banner.visible { display: flex; }
+
+        .thumb-progress-bar {
+            flex: 1;
+            height: 6px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .thumb-progress-fill {
+            height: 100%;
+            background: #fff;
+            border-radius: 3px;
+            transition: width 0.5s;
+            width: 0%;
+        }
+
+        /* ============================================================
+           Multi-Select Toolbar
+           ============================================================ */
+        .select-toolbar {
+            background: var(--primary);
+            color: #fff;
+            padding: 0.65rem 1.8rem;
+            display: none;
+            align-items: center;
+            gap: 1rem;
+            font-weight: 700;
+        }
+        .select-toolbar.visible { display: flex; }
+        .select-toolbar-count   { flex: 1; }
+
+        /* ============================================================
+           Category Toolbar
+           ============================================================ */
+        .toolbar {
+            padding: 0.9rem 1.8rem;
+            display: flex;
+            gap: 0.6rem;
+            align-items: center;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--border);
+            background: var(--card-bg);
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 180px;
+            max-width: 380px;
+            padding: 0.6rem 1rem 0.6rem 2.4rem;
+            border: 2px solid var(--border);
+            border-radius: 50px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.95rem;
+            background: var(--bg) var(--search-icon) 0.8rem center no-repeat;
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .search-box:focus { border-color: var(--secondary); }
+
+        .category-pills { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; }
+
+        .pill-group { display: flex; align-items: center; }
+
+        .pill {
+            padding: 0.38rem 0.85rem;
+            border: 2px solid var(--border);
+            border-radius: 50px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            background: transparent;
+            color: var(--text-light);
+            transition: all 0.2s;
+        }
+        .pill-group .pill { border-radius: 50px 0 0 50px; border-right: none; }
+        .pill:hover  { border-color: var(--secondary); color: var(--secondary); }
+        .pill.active { border-color: var(--secondary); background: var(--secondary); color: #fff; }
+        .pill.fav-pill.active { border-color: var(--accent-yellow); background: var(--accent-yellow); color: var(--text); }
+
+        .dice-btn {
+            padding: 0.38rem 0.5rem;
+            border: 2px solid var(--border);
+            border-radius: 0 50px 50px 0;
+            background: transparent;
+            cursor: pointer;
+            font-size: 0.75rem;
+            color: var(--text-light);
+            transition: all 0.2s;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+        }
+        .dice-btn:hover { border-color: var(--primary); background: var(--primary); color: #fff; }
+
+        /* ============================================================
+           Grid
+           ============================================================ */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1.2rem;
+            padding: 1.4rem 1.8rem 4rem;
+        }
+
+        /* ============================================================
+           Card
+           ============================================================ */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: box-shadow 0.25s, transform 0.25s;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        .card:hover { box-shadow: var(--shadow-hover); transform: translateY(-4px); }
+        .card.selected { outline: 3px solid var(--primary); }
+
+        .card-thumb-wrap {
+            display: block;
+            overflow: hidden;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .card-thumb {
+            width: 100%;
+            aspect-ratio: 1 / 1.3;
+            object-fit: cover;
+            background: var(--placeholder-bg);
+            display: block;
+            transition: transform 0.3s;
+        }
+        .card-thumb-wrap:hover .card-thumb { transform: scale(1.05); }
+
+        .card-thumb-placeholder {
+            width: 100%;
+            aspect-ratio: 1 / 1.3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--placeholder-bg);
+            font-size: 3rem;
+        }
+
+        .card-body {
+            padding: 0.75rem 1rem 0.5rem;
+            cursor: pointer;
+            flex: 1;
+        }
+        .card-body:hover .card-name { color: var(--primary); }
+
+        .card-name {
+            font-weight: 700;
+            font-size: 0.88rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: color 0.15s;
+        }
+        .card-category { font-size: 0.74rem; color: var(--text-light); margin-top: 0.1rem; }
+
+        .card-actions {
+            display: grid;
+            grid-template-columns: 44px 44px 1fr 44px;
+            gap: 4px;
+            padding: 0.4rem 0.6rem 0.65rem;
+        }
+
+        .card-btn {
+            min-height: 40px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+
+        .card-btn-fav {
+            background: var(--border);
+            color: var(--text-light);
+            font-size: 1.2rem;
+            transition: background 0.18s, color 0.18s, transform 0.15s;
+        }
+        .card-btn-fav:hover  { background: var(--fav-active-bg); color: var(--fav-active-color); transform: scale(1.15); }
+        .card-btn-fav.active { background: var(--fav-active-bg); color: var(--fav-active-color); }
+
+        .card-btn-preview { background: var(--border); color: var(--text-light); font-size: 1.05rem; }
+        .card-btn-preview:hover { background: var(--secondary); color: #fff; }
+
+        .card-btn-print { background: var(--primary); color: #fff; font-size: 0.82rem; gap: 0.25rem; }
+        .card-btn-print:hover { background: var(--primary-hover); }
+
+        .card-btn-download { background: var(--border); color: var(--text); font-size: 1.05rem; }
+        .card-btn-download:hover { background: var(--text-light); color: #fff; }
+
+        .card-btn-print-label { display: inline; }
+
+        /* ---- Card badges ---- */
+        .printed-badge {
+            position: absolute;
+            top: 0.55rem;
+            left: 0.55rem;
+            background: var(--accent-green);
+            color: #fff;
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 0.2rem 0.55rem;
+            border-radius: 50px;
+        }
+
+        .upload-badge {
+            position: absolute;
+            top: 0.55rem;
+            right: 0.55rem;
+            background: var(--accent-purple);
+            color: #fff;
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 0.2rem 0.45rem;
+            border-radius: 50px;
+        }
+
+        .select-cb {
+            position: absolute;
+            top: 0.55rem;
+            right: 0.55rem;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        /* ============================================================
+           Upload Drag & Drop Overlay
+           ============================================================ */
+        .upload-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(232,89,79,0.88);
+            z-index: 4000;
+            align-items: center;
+            justify-content: center;
+            -webkit-backdrop-filter: blur(6px);
+            backdrop-filter: blur(6px);
+        }
+        .upload-overlay.visible { display: flex; }
+
+        .upload-drop-zone {
+            border: 4px dashed rgba(255,255,255,0.7);
+            border-radius: 24px;
+            padding: 3rem 4rem;
+            text-align: center;
+            pointer-events: none;
+        }
+        .upload-drop-icon { font-size: 5rem; margin-bottom: 1rem; }
+        .upload-drop-text {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2rem;
+            color: #fff;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.2);
+        }
+        .upload-drop-sub { font-size: 1rem; color: rgba(255,255,255,0.8); margin-top: 0.5rem; font-weight: 700; }
+
+        /* ============================================================
+           Modal
+           ============================================================ */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: var(--modal-scrim);
+            -webkit-backdrop-filter: blur(4px);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        .modal-overlay.open { display: flex; }
+
+        .modal {
+            background: var(--card-bg);
+            color: var(--text);
+            border-radius: var(--radius);
+            max-width: 560px;
+            width: 100%;
+            max-height: 88vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .modal-wide { max-width: 820px; }
+
+        .modal-header {
+            padding: 1.1rem 1.4rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+        .modal-header h2 { font-family: 'Fredoka One', cursive; font-size: 1.25rem; }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-light);
+            padding: 0.25rem;
+            flex-shrink: 0;
+        }
+        .modal-close:hover { color: var(--text); }
+
+        .modal-body { padding: 1.4rem; }
+
+        .modal-body label {
+            display: block;
+            font-weight: 700;
+            font-size: 0.85rem;
+            margin-bottom: 0.3rem;
+            margin-top: 1rem;
+        }
+        .modal-body label:first-child { margin-top: 0; }
+
+        .modal-body select,
+        .modal-body input[type="number"],
+        .modal-body input[type="password"],
+        .modal-body input[type="text"] {
+            width: 100%;
+            padding: 0.6rem 0.8rem;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.95rem;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .printer-status-dot {
+            display: inline-block;
+            width: 10px; height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+            background: var(--text-light);
+        }
+        .printer-status-dot.idle     { background: var(--accent-green); }
+        .printer-status-dot.printing { background: var(--accent-yellow); animation: pulse 1s infinite; }
+        .printer-status-dot.offline  { background: var(--primary); }
+
+        @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.35; } }
+
+        .modal-footer {
+            padding: 0.9rem 1.4rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        /* ---- Preview modal ---- */
+        .preview-title-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex: 1;
+            min-width: 0;
+        }
+        .preview-title-row h2 {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .btn-edit {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: var(--text-light);
+            padding: 0.2rem;
+            transition: color 0.15s;
+            flex-shrink: 0;
+        }
+        .btn-edit:hover { color: var(--text); }
+
+        .preview-img-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--placeholder-bg);
+            min-height: 200px;
+            max-height: 64vh;
+            overflow: hidden;
+        }
+        #preview-img {
+            max-width: 100%;
+            max-height: 62vh;
+            object-fit: contain;
+            display: block;
+        }
+        .preview-placeholder {
+            font-size: 6rem;
+            padding: 3rem;
+        }
+
+        /* ---- Theme toggle ---- */
+        .theme-row { display: flex; gap: 0.5rem; }
+        .theme-row .btn { flex: 1; justify-content: center; }
+        .theme-row .btn.btn-primary { box-shadow: 0 0 0 2px var(--primary); }
+
+        /* ---- Utility ---- */
+        .hint-text    { font-size: 0.78rem; color: var(--text-light); margin-top: 0.3rem; }
+        .action-row   { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .label-spacer { margin-top: 1.5rem; }
+        .muted        { color: var(--text-light); }
+        #api-token-input           { font-family: monospace; }
+        #printer-status-indicator  { font-weight: 400; font-size: 0.8rem; margin-left: 0.4rem; }
+
+        /* ============================================================
+           Stats Modal
+           ============================================================ */
+        .stats-section { margin-bottom: 1.5rem; }
+        .stats-section-title {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.05rem;
+            margin-bottom: 0.75rem;
+            color: var(--text);
+        }
+
+        /* ---- Heatmap ---- */
+        .heatmap-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 3px;
+        }
+        .heat-cell {
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            flex-shrink: 0;
+        }
+        .heat-0 { background: var(--heat-0); }
+        .heat-1 { background: var(--heat-1); }
+        .heat-2 { background: var(--heat-2); }
+        .heat-3 { background: var(--heat-3); }
+        .heat-4 { background: var(--heat-4); }
+
+        .heatmap-legend {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 0.5rem;
+            font-size: 0.75rem;
+            color: var(--text-light);
+        }
+        .heatmap-legend .heat-cell { width: 12px; height: 12px; }
+
+        /* ---- Leaderboard ---- */
+        .lb-list { list-style: none; }
+        .lb-item {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .lb-item:last-child { border-bottom: none; }
+        .lb-rank  { font-weight: 800; font-size: 1rem; color: var(--text-light); min-width: 1.6rem; text-align: right; }
+        .lb-thumb { width: 38px; height: 50px; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
+        .lb-info  { flex: 1; min-width: 0; }
+        .lb-name  { font-weight: 700; font-size: 0.86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .lb-cat   { font-size: 0.73rem; color: var(--text-light); }
+        .lb-count { font-weight: 800; color: var(--primary); font-size: 0.95rem; white-space: nowrap; }
+
+        /* ---- History list ---- */
+        .history-list { list-style: none; }
+        .history-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.55rem 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.85rem;
+        }
+        .history-item:last-child { border-bottom: none; }
+        .history-name { font-weight: 700; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .history-time { color: var(--text-light); font-size: 0.76rem; white-space: nowrap; }
+
+        /* ============================================================
+           Toast
+           ============================================================ */
+        .toast-container {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .toast {
+            padding: 0.85rem 1.2rem;
+            border-radius: var(--radius-sm);
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.9rem;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+            animation: slideIn 0.3s ease-out;
+            max-width: 360px;
+        }
+        .toast-success { background: var(--accent-green); }
+        .toast-error   { background: var(--primary); }
+        .toast-info    { background: var(--secondary); }
+        .toast-warning { background: var(--accent-yellow); color: var(--text); }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(40px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        /* ============================================================
+           Printing Animation Overlay
+           ============================================================ */
+        .printing-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: var(--printing-overlay-bg);
+            z-index: 3000;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 1.4rem;
+        }
+        .printing-overlay.active { display: flex; }
+        .printing-emoji { font-size: 5rem; animation: bounce 0.6s infinite alternate; }
+        .printing-text  { font-family: 'Fredoka One', cursive; font-size: 1.5rem; color: var(--primary); }
+        .printing-sub   { font-size: 0.85rem; color: var(--text-muted); min-height: 1.2em; }
+
+        /* Printer diagnostics panel */
+        .diag-summary { cursor: pointer; font-size: 0.85rem; color: var(--text-muted); margin: 0.5rem 0; -webkit-user-select: none; user-select: none; }
+        .diag-body    { padding: 0.4rem 0; }
+        .diag-table   { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 0.4rem; }
+        .diag-table td                { padding: 3px 6px; }
+        .diag-table td:first-child    { color: var(--text-muted); width: 55%; }
+        .diag-ok   { color: var(--accent-green);  font-weight: 600; }
+        .diag-fail { color: var(--primary);        font-weight: 600; }
+        .diag-warn { color: var(--accent-yellow);  font-weight: 600; }
+        .diag-log  {
+            background: var(--bg-alt, #f0f0f0);
+            font-size: 0.7rem; padding: 0.5rem; border-radius: 6px;
+            max-height: 140px; overflow-y: auto;
+            white-space: pre-wrap; word-break: break-all; margin-top: 0.3rem;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to   { transform: translateY(-20px); }
+        }
+
+        /* ============================================================
+           Mobile Bottom Navigation
+           ============================================================ */
+        .bottom-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            border-top: 1px solid var(--border);
+            z-index: 400;
+            box-shadow: 0 -2px 16px rgba(0,0,0,0.12);
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        .bottom-nav-btn {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.15rem;
+            padding: 0.45rem 0.2rem;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            color: var(--text-light);
+            font-family: 'Nunito', sans-serif;
+            min-height: 56px;
+            transition: color 0.18s;
+        }
+        .bottom-nav-btn:hover  { color: var(--primary); }
+        .bottom-nav-btn.active { color: var(--primary); }
+        .bottom-nav-icon  { font-size: 1.3rem; line-height: 1; }
+        .bottom-nav-label { font-size: 0.6rem; font-weight: 700; }
+
+        /* ============================================================
+           Empty State
+           ============================================================ */
+        .empty-state { grid-column: 1 / -1; text-align: center; padding: 4rem 2rem; color: var(--text-light); }
+        .empty-state-emoji { font-size: 4rem; margin-bottom: 1rem; }
+
+        /* ============================================================
+           Responsive — Mobile
+           ============================================================ */
+        @media (max-width: 640px) {
+            .bottom-nav       { display: flex; }
+            #btn-random       { display: none; }
+            #btn-select       { display: none; }
+            #btn-settings     { display: none; }
+            #btn-stats        { display: none; }
+            .grid             { padding: 0.9rem 0.9rem 5.5rem; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); }
+            .toast-container  { bottom: 4.5rem; right: 0.8rem; }
+            .header           { padding: 0.85rem 1rem; }
+            .logo             { font-size: 1.5rem; }
+            .stat-badge       { font-size: 0.72rem; padding: 0.22rem 0.55rem; }
+            .toolbar          { padding: 0.75rem 1rem; }
+            .select-toolbar   { padding: 0.6rem 1rem; gap: 0.5rem; font-size: 0.85rem; }
+            .thumb-banner     { padding: 0.4rem 1rem; }
+            .card-btn-print-label { display: none; }
+            .modal            { max-height: 85vh; }
+            .modal-wide       { max-width: 100%; }
+        }
+
+        @media (max-width: 400px) {
+            .grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ================================================================
+     Header
+     ================================================================ -->
+<header class="header">
+    <div class="header-left">
+        <div class="logo">🎨 MalDruck</div>
+        <div class="header-stats">
+            <span class="stat-badge" id="stat-total">📄 {{ total_pages }} Bilder</span>
+            <span class="stat-badge" id="stat-today">🖨️ {{ prints_today }}/{{ daily_limit }} heute</span>
+        </div>
+    </div>
+    <div class="header-actions">
+        <button type="button" class="btn btn-hero" onclick="printRandom()" id="btn-random">🎲 Zufallsbild drucken!</button>
+        <button type="button" class="btn btn-icon" id="btn-select"   onclick="toggleSelectMode()" title="Mehrere auswählen">☑️</button>
+        <button type="button" class="btn btn-icon" id="btn-settings" onclick="openSettings()"     title="Einstellungen">⚙️</button>
+        <button type="button" class="btn btn-icon" id="btn-stats"    onclick="openStats()"        title="Statistiken">📊</button>
+        <button type="button" class="btn btn-icon" id="btn-theme"    onclick="toggleTheme()"      title="Design wechseln">🌓</button>
+    </div>
+</header>
+
+<!-- Thumbnail generation progress banner -->
+<div class="thumb-banner" id="thumb-banner">
+    <span id="thumb-banner-text">Vorschaubilder werden generiert...</span>
+    <div class="thumb-progress-bar">
+        <div class="thumb-progress-fill" id="thumb-progress-fill"></div>
+    </div>
+    <span id="thumb-banner-pct">0%</span>
+</div>
+
+<!-- Multi-select toolbar -->
+<div class="select-toolbar" id="select-toolbar">
+    <span class="select-toolbar-count" id="select-count">0 ausgewählt</span>
+    <button type="button" class="btn btn-warning"         onclick="printSelected()">🖨️ Alle drucken</button>
+    <button type="button" class="btn btn-outline-inverse" onclick="clearSelection()">✕ Abbrechen</button>
+</div>
+
+<!-- Category + search toolbar -->
+<div class="toolbar">
+    <input type="text" class="search-box" placeholder="Ausmalbild suchen..." oninput="filterPages()" id="search">
+    <div class="category-pills" id="categories">
+        <button type="button" class="pill active" data-cat="all"        onclick="setCategory('all', this)">Alle</button>
+        <button type="button" class="pill fav-pill" data-cat="favorites" onclick="setCategory('favorites', this)">⭐ Favoriten</button>
+        {% for cat in categories %}
+        <div class="pill-group">
+            <button type="button" class="pill" data-cat="{{ cat }}" onclick="setCategory('{{ cat }}', this)">{{ cat }}</button>
+            <button type="button" class="dice-btn" onclick="printRandomCategory('{{ cat }}')" title="Zufällig aus: {{ cat }}">🎲</button>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Card grid -->
+<div class="grid" id="grid"></div>
+
+<!-- Mobile Bottom Navigation -->
+<nav class="bottom-nav" id="bottom-nav">
+    <button type="button" class="bottom-nav-btn" onclick="printRandom()" id="bnav-random">
+        <span class="bottom-nav-icon">🎲</span>
+        <span class="bottom-nav-label">Zufall</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" onclick="setCategory('favorites')" id="bnav-fav">
+        <span class="bottom-nav-icon">⭐</span>
+        <span class="bottom-nav-label">Favoriten</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" onclick="toggleSelectMode()" id="bnav-select">
+        <span class="bottom-nav-icon">☑️</span>
+        <span class="bottom-nav-label">Auswahl</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" onclick="openSettings()" id="bnav-settings">
+        <span class="bottom-nav-icon">⚙️</span>
+        <span class="bottom-nav-label">Einstellungen</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" onclick="openStats()" id="bnav-stats">
+        <span class="bottom-nav-icon">📊</span>
+        <span class="bottom-nav-label">Statistiken</span>
+    </button>
+</nav>
+
+<!-- Upload drag & drop overlay -->
+<div class="upload-overlay" id="upload-overlay">
+    <div class="upload-drop-zone">
+        <div class="upload-drop-icon">📄</div>
+        <div class="upload-drop-text">PDF hier ablegen</div>
+        <div class="upload-drop-sub">Wird direkt hochgeladen &amp; indiziert</div>
+    </div>
+</div>
+
+<!-- Printing animation overlay -->
+<div class="printing-overlay" id="printing-overlay">
+    <div class="printing-emoji">🖨️</div>
+    <div class="printing-text" id="printing-text">Wird gedruckt...</div>
+    <div class="printing-sub" id="printing-sub"></div>
+</div>
+
+<!-- ================================================================
+     Preview Modal — shows JPG thumbnail (works in all browsers)
+     ================================================================ -->
+<div class="modal-overlay" id="modal-preview">
+    <div class="modal modal-wide">
+        <div class="modal-header">
+            <div class="preview-title-row">
+                <h2 id="preview-title">Vorschau</h2>
+                <button type="button" class="btn-edit" onclick="renameCurrentPage()" title="Umbenennen">✏️</button>
+            </div>
+            <button type="button" class="modal-close" onclick="closeModal('modal-preview')">&times;</button>
+        </div>
+        <div class="preview-img-wrap" id="preview-img-wrap">
+            <img id="preview-img" src="" alt="">
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-danger"    id="preview-delete-btn"   onclick="deletePage()">🗑️</button>
+            <button type="button" class="btn btn-outline"                              onclick="closeModal('modal-preview')">Schließen</button>
+            <button type="button" class="btn btn-secondary" id="preview-download-btn" onclick="previewDownload()">⬇️</button>
+            <button type="button" class="btn btn-secondary" id="preview-openpdf-btn"  onclick="previewOpenPdf()">🔗 PDF</button>
+            <button type="button" class="btn btn-primary"   id="preview-print-btn"    onclick="previewPrint()">🖨️ Drucken</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================
+     Settings Modal
+     ================================================================ -->
+<div class="modal-overlay" id="modal-settings">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>⚙️ Einstellungen</h2>
+            <button type="button" class="modal-close" onclick="closeModal('modal-settings')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <label>Standarddrucker
+                <span id="printer-status-indicator"></span>
+                <button type="button" class="btn btn-outline btn-sm" onclick="refreshPrinters()">🔄</button>
+            </label>
+            <select id="printer-select">
+                <option value="">Wird geladen...</option>
+            </select>
+
+            <details id="diag-details">
+                <summary class="diag-summary">🔍 Drucker Diagnose</summary>
+                <div class="diag-body">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="runDiagnostics()">Diagnose starten</button>
+                    <div id="diag-results" class="hidden">
+                        <table class="diag-table">
+                            <tr><td>Drucker-IP</td><td id="diag-ip">—</td></tr>
+                            <tr><td>Port 9100 (JetDirect)</td><td id="diag-9100">—</td></tr>
+                            <tr><td>Port 631 (IPP)</td><td id="diag-631">—</td></tr>
+                            <tr><td>CUPS Status</td><td id="diag-cups">—</td></tr>
+                            <tr><td>Aktive Jobs</td><td id="diag-jobs">—</td></tr>
+                            <tr><td>Letzter Job</td><td id="diag-lastjob">—</td></tr>
+                        </table>
+                        <div id="diag-log-wrap" class="hidden">
+                            <p class="hint-text">CUPS Fehlerlog (letzte 10 Zeilen):</p>
+                            <pre class="diag-log" id="diag-log"></pre>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <label>Tageslimit (Ausdrucke pro Tag)</label>
+            <input type="number" id="daily-limit" min="0" max="100" value="{{ daily_limit }}">
+            <p class="hint-text">0 = kein Limit</p>
+
+            <label>API-Token (für Home Assistant &amp; Einstellungen)</label>
+            <input type="password" id="api-token-input" placeholder="Token hier eingeben...">
+            <p class="hint-text">Aus der <code>docker-compose.yml</code> — <code>API_TOKEN</code> Variable</p>
+
+            <label class="label-spacer">Design</label>
+            <div class="theme-row">
+                <button type="button" class="btn btn-outline" id="theme-auto"  onclick="setTheme('auto')">🌐 Auto</button>
+                <button type="button" class="btn btn-outline" id="theme-light" onclick="setTheme('light')">☀️ Hell</button>
+                <button type="button" class="btn btn-outline" id="theme-dark"  onclick="setTheme('dark')">🌙 Dunkel</button>
+            </div>
+            <p class="hint-text">Auto = folgt dem System-Design</p>
+
+            <label class="label-spacer">PDF hochladen</label>
+            <div class="action-row">
+                <label class="btn btn-secondary" id="upload-label">
+                    ⬆️ PDF hochladen
+                    <input type="file" id="upload-input" accept=".pdf" multiple style="display:none" onchange="handleFileInput(this)">
+                </label>
+                <p class="hint-text" style="width:100%">Oder PDF direkt auf die Seite ziehen</p>
+            </div>
+
+            <label class="label-spacer">Aktionen</label>
+            <div class="action-row">
+                <button type="button" class="btn btn-secondary" onclick="rescanPages()">🔄 Bilder neu scannen</button>
+                <button type="button" class="btn btn-outline"   onclick="testPrint()">🧪 Testdruck</button>
+            </div>
+
+            <label class="label-spacer">Daten</label>
+            <div class="action-row">
+                <button type="button" class="btn btn-outline" onclick="downloadBackup()">⬇️ Backup</button>
+                <label class="btn btn-outline" style="cursor:pointer">
+                    📥 Wiederherstellen
+                    <input type="file" accept=".json" style="display:none" onchange="restoreBackup(this)">
+                </label>
+            </div>
+            <p class="hint-text">Backup enthält: Favoriten, Verlauf, Einstellungen, Seitennamen</p>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-outline" onclick="closeModal('modal-settings')">Abbrechen</button>
+            <button type="button" class="btn btn-primary" onclick="saveSettings()">Speichern</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================
+     Stats Modal — Heatmap + Leaderboard + History
+     ================================================================ -->
+<div class="modal-overlay" id="modal-stats">
+    <div class="modal modal-wide">
+        <div class="modal-header">
+            <h2>📊 Statistiken</h2>
+            <button type="button" class="modal-close" onclick="closeModal('modal-stats')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="stats-section">
+                <div class="stats-section-title">📅 Druckaktivität (letzte 90 Tage)</div>
+                <div id="heatmap"><p class="muted">Wird geladen...</p></div>
+            </div>
+            <div class="stats-section">
+                <div class="stats-section-title">🏆 Meist gedruckt</div>
+                <ul class="lb-list" id="leaderboard"><li class="muted">Wird geladen...</li></ul>
+            </div>
+            <div class="stats-section">
+                <div class="stats-section-title">📋 Druckverlauf</div>
+                <ul class="history-list" id="stats-history"><li class="muted">Wird geladen...</li></ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toasts"></div>
+
+<!-- ================================================================
+     JavaScript
+     ================================================================ -->
+<script>
+    // ---- State ----
+    let allPages        = [];
+    let currentCategory = "all";
+    let printedIds      = new Set();
+    let favIds          = new Set();
+    let selectMode      = false;
+    let selectedIds     = new Set();
+    let previewPageId   = null;
+    let thumbPollTimer  = null;
+    let dragCounter     = 0;
+
+    // ---- Auth ----
+    function getStoredToken() { return localStorage.getItem("maldruck_token") || ""; }
+    function apiHeaders()     { return { "Content-Type": "application/json", "X-API-Token": getStoredToken() }; }
+
+    // ---- Error helper ----
+    function errorMsg(data) {
+        return data.error || data.detail || data.message_tts || "Unbekannter Fehler";
+    }
+
+    // ================================================================
+    // Dark Mode / Theme
+    // ================================================================
+    function getTheme()  { return localStorage.getItem("maldruck_theme") || "auto"; }
+
+    function setTheme(mode) {
+        localStorage.setItem("maldruck_theme", mode);
+        if (mode === "auto") {
+            delete document.documentElement.dataset.theme;
+        } else {
+            document.documentElement.dataset.theme = mode;
+        }
+        updateThemeUI();
+    }
+
+    function toggleTheme() {
+        const order = { auto: "dark", dark: "light", light: "auto" };
+        setTheme(order[getTheme()] || "dark");
+    }
+
+    function updateThemeUI() {
+        const mode = getTheme();
+        const btn  = document.getElementById("btn-theme");
+        if (btn) {
+            btn.textContent = mode === "dark" ? "🌙" : mode === "light" ? "☀️" : "🌓";
+            btn.title       = mode === "dark"  ? "Dunkel (klicken für Hell)"
+                            : mode === "light" ? "Hell (klicken für Auto)"
+                            : "Auto (klicken für Dunkel)";
+        }
+        ["auto", "light", "dark"].forEach(m => {
+            const el = document.getElementById(`theme-${m}`);
+            if (el) {
+                el.classList.toggle("btn-primary", m === mode);
+                el.classList.toggle("btn-outline",  m !== mode);
+            }
+        });
+    }
+
+    // ================================================================
+    // Toast
+    // ================================================================
+    function toast(message, type = "info") {
+        const container = document.getElementById("toasts");
+        const el = document.createElement("div");
+        el.className   = `toast toast-${type}`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => el.remove(), 4000);
+    }
+
+    // ================================================================
+    // Thumbnail Progress Banner
+    // ================================================================
+    async function pollThumbnailProgress() {
+        try {
+            const res  = await fetch("/api/thumbnail-progress");
+            const data = await res.json();
+            const banner = document.getElementById("thumb-banner");
+
+            if (data.running) {
+                banner.classList.add("visible");
+                document.getElementById("thumb-banner-text").textContent =
+                    `Vorschaubilder: ${data.done}/${data.total} generiert...`;
+                document.getElementById("thumb-progress-fill").style.width = data.percent + "%";
+                document.getElementById("thumb-banner-pct").textContent   = data.percent + "%";
+                thumbPollTimer = setTimeout(pollThumbnailProgress, 1500);
+            } else {
+                banner.classList.remove("visible");
+                if (thumbPollTimer) clearTimeout(thumbPollTimer);
+                if (allPages.length > 0) renderGrid();
+            }
+        } catch (e) { /* non-critical */ }
+    }
+
+    // ================================================================
+    // Load Data
+    // ================================================================
+    async function loadPages() {
+        try {
+            const res  = await fetch("/api/pages");
+            const data = await res.json();
+            allPages = data.pages;
+            favIds   = new Set(allPages.filter(p => p.favorited).map(p => p.id));
+            renderGrid();
+            document.getElementById("stat-total").textContent = `📄 ${data.total} Bilder`;
+        } catch (e) {
+            toast("Fehler beim Laden der Bilder", "error");
+            console.error("loadPages:", e);
+        }
+    }
+
+    async function loadHistoryIds() {
+        try {
+            const res  = await fetch("/api/history?limit=100");
+            const data = await res.json();
+            printedIds = new Set(data.history.map(h => h.page_id));
+            return data.history;
+        } catch (e) {
+            console.error("loadHistoryIds:", e);
+            return [];
+        }
+    }
+
+    // ================================================================
+    // Render Grid
+    // ================================================================
+    function renderGrid() {
+        const grid = document.getElementById("grid");
+        let pages  = allPages;
+
+        if (currentCategory === "favorites") {
+            pages = pages.filter(p => favIds.has(p.id));
+        } else if (currentCategory !== "all") {
+            pages = pages.filter(p => p.category.toLowerCase() === currentCategory.toLowerCase());
+        }
+
+        const search = document.getElementById("search").value.toLowerCase();
+        if (search) {
+            pages = pages.filter(p =>
+                p.name.toLowerCase().includes(search) ||
+                p.category.toLowerCase().includes(search)
+            );
+        }
+
+        if (pages.length === 0) {
+            grid.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-state-emoji">${currentCategory === "favorites" ? "⭐" : "🔍"}</div>
+                    <p>${currentCategory === "favorites"
+                        ? "Noch keine Favoriten — klick auf ⭐ auf einem Bild!"
+                        : "Keine Ausmalbilder gefunden"}</p>
+                </div>`;
+            return;
+        }
+
+        grid.innerHTML = pages.map(p => `
+            <div class="card ${selectedIds.has(p.id) ? "selected" : ""}" data-id="${p.id}">
+                ${selectMode
+                    ? `<input type="checkbox" class="select-cb" ${selectedIds.has(p.id) ? "checked" : ""}
+                            onclick="event.stopPropagation(); toggleSelect('${p.id}')">`
+                    : ""}
+                ${printedIds.has(p.id) ? '<span class="printed-badge">✓</span>' : ""}
+                ${p.source === "upload" ? '<span class="upload-badge">⬆️</span>' : ""}
+                <div class="card-thumb-wrap" onclick="openPreview('${p.id}')">
+                    <img class="card-thumb"
+                         src="${p.thumbnail}"
+                         alt="${p.name}"
+                         loading="lazy"
+                         onerror="this.outerHTML='<div class=\\'card-thumb-placeholder\\'>🎨</div>'">
+                </div>
+                <div class="card-body" onclick="${selectMode ? `toggleSelect('${p.id}')` : `openPreview('${p.id}')`}">
+                    <div class="card-name" title="${p.name}">${p.name}</div>
+                    <div class="card-category">${p.category}</div>
+                </div>
+                <div class="card-actions">
+                    <button type="button"
+                            class="card-btn card-btn-fav ${favIds.has(p.id) ? "active" : ""}"
+                            onclick="event.stopPropagation(); toggleFavorite('${p.id}')"
+                            title="${favIds.has(p.id) ? "Aus Favoriten entfernen" : "Zu Favoriten hinzufügen"}">⭐</button>
+                    <button type="button"
+                            class="card-btn card-btn-preview"
+                            onclick="event.stopPropagation(); openPreview('${p.id}')"
+                            title="Vorschau / Details">🔍</button>
+                    <button type="button"
+                            class="card-btn card-btn-print"
+                            onclick="event.stopPropagation(); printPage('${p.id}')"
+                            title="Drucken">
+                        🖨️<span class="card-btn-print-label"> Drucken</span>
+                    </button>
+                    <button type="button"
+                            class="card-btn card-btn-download"
+                            onclick="event.stopPropagation(); downloadPage('${p.id}', '${p.filename}')"
+                            title="Herunterladen">⬇️</button>
+                </div>
+            </div>
+        `).join("");
+    }
+
+    // ================================================================
+    // Preview Modal — uses JPG thumbnail (cross-browser, no download)
+    // ================================================================
+    function openPreview(pageId) {
+        if (selectMode) { toggleSelect(pageId); return; }
+        previewPageId = pageId;
+        const page = allPages.find(p => p.id === pageId);
+        if (!page) return;
+
+        document.getElementById("preview-title").textContent = page.name;
+
+        const img  = document.getElementById("preview-img");
+        const wrap = document.getElementById("preview-img-wrap");
+        img.alt    = page.name;
+        img.src    = page.thumbnail;
+        img.onerror = () => {
+            img.classList.add("hidden");
+            const ph = document.createElement("div");
+            ph.className = "preview-placeholder";
+            ph.textContent = "🎨";
+            wrap.appendChild(ph);
+        };
+        img.classList.remove("hidden");
+
+        openModal("modal-preview");
+    }
+
+    function previewPrint() {
+        if (previewPageId) { closeModal("modal-preview"); printPage(previewPageId); }
+    }
+
+    function previewDownload() {
+        if (previewPageId) {
+            const page = allPages.find(p => p.id === previewPageId);
+            if (page) downloadPage(previewPageId, page.filename);
+        }
+    }
+
+    function previewOpenPdf() {
+        if (previewPageId) {
+            window.open(`/api/pages/${previewPageId}/view`, "_blank");
+        }
+    }
+
+    async function deletePage() {
+        if (!previewPageId) return;
+        const token = getStoredToken();
+        if (!token) { toast("API-Token fehlt — bitte in Einstellungen eintragen", "error"); return; }
+
+        const page     = allPages.find(p => p.id === previewPageId);
+        const isUpload = page?.source === "upload";
+        const msg      = isUpload
+            ? `"${page?.name}" wirklich löschen?`
+            : `"${page?.name}" ausblenden?\n(NFS-Dateien können nicht gelöscht werden, sie werden nur ausgeblendet)`;
+
+        if (!confirm(msg)) return;
+
+        try {
+            const res  = await fetch(`/api/pages/${previewPageId}`, { method: "DELETE", headers: apiHeaders() });
+            const data = await res.json();
+
+            if (res.ok) {
+                const action = data.action === "deleted" ? "gelöscht" : "ausgeblendet";
+                toast(`${page?.name || "Seite"} wurde ${action}`, "success");
+                allPages    = allPages.filter(p => p.id !== previewPageId);
+                favIds.delete(previewPageId);
+                closeModal("modal-preview");
+                renderGrid();
+            } else if (res.status === 401) {
+                toast("Falscher API-Token", "error");
+            } else {
+                toast(`Fehler: ${errorMsg(data)}`, "error");
+            }
+        } catch (e) {
+            toast("Löschen fehlgeschlagen", "error");
+            console.error("deletePage:", e);
+        }
+    }
+
+    async function renameCurrentPage() {
+        if (!previewPageId) return;
+        const page = allPages.find(p => p.id === previewPageId);
+        if (!page) return;
+
+        const token = getStoredToken();
+        if (!token) { toast("API-Token fehlt — bitte in Einstellungen eintragen", "error"); return; }
+
+        const newName = prompt("Neuer Name:", page.name);
+        if (!newName || newName.trim() === page.name) return;
+
+        try {
+            const res  = await fetch(`/api/pages/${previewPageId}/name`, {
+                method: "PUT",
+                headers: apiHeaders(),
+                body: JSON.stringify({ name: newName.trim() }),
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+                page.name = newName.trim();
+                document.getElementById("preview-title").textContent = newName.trim();
+                renderGrid();
+                toast(`Umbenannt: ${newName.trim()}`, "success");
+            } else {
+                toast(`Fehler: ${errorMsg(data)}`, "error");
+            }
+        } catch (e) {
+            toast("Umbenennen fehlgeschlagen", "error");
+            console.error("renameCurrentPage:", e);
+        }
+    }
+
+    // ================================================================
+    // Upload (drag & drop + file input)
+    // ================================================================
+    window.addEventListener("dragenter", e => {
+        if ([...e.dataTransfer.types].includes("Files")) {
+            dragCounter++;
+            document.getElementById("upload-overlay").classList.add("visible");
+        }
+    });
+
+    window.addEventListener("dragleave", () => {
+        dragCounter--;
+        if (dragCounter <= 0) {
+            dragCounter = 0;
+            document.getElementById("upload-overlay").classList.remove("visible");
+        }
+    });
+
+    window.addEventListener("dragover", e => { e.preventDefault(); });
+
+    window.addEventListener("drop", e => {
+        e.preventDefault();
+        dragCounter = 0;
+        document.getElementById("upload-overlay").classList.remove("visible");
+        const files = [...e.dataTransfer.files].filter(
+            f => f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf")
+        );
+        if (files.length === 0) { toast("Nur PDF-Dateien werden unterstützt", "warning"); return; }
+        uploadFiles(files);
+    });
+
+    function handleFileInput(input) {
+        const files = [...input.files];
+        input.value = "";
+        if (files.length === 0) return;
+        uploadFiles(files);
+    }
+
+    async function uploadFiles(files) {
+        const token = getStoredToken();
+        if (!token) { toast("API-Token fehlt — bitte in Einstellungen eintragen", "error"); return; }
+
+        let uploaded = 0;
+        let failed   = 0;
+
+        for (const file of files) {
+            const formData = new FormData();
+            formData.append("file", file);
+
+            try {
+                const res  = await fetch("/api/upload", {
+                    method: "POST",
+                    headers: { "X-API-Token": getStoredToken() },
+                    body: formData,
+                });
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    uploaded++;
+                    toast(`Hochgeladen: ${data.page?.name || file.name}`, "success");
+                } else if (res.status === 401) {
+                    toast("Falscher API-Token", "error");
+                    break;
+                } else {
+                    failed++;
+                    toast(`Fehler bei ${file.name}: ${errorMsg(data)}`, "error");
+                }
+            } catch (e) {
+                failed++;
+                toast(`Upload fehlgeschlagen: ${file.name}`, "error");
+                console.error("uploadFiles:", e);
+            }
+        }
+
+        if (uploaded > 0) {
+            await loadPages();
+            pollThumbnailProgress();
+        }
+        if (failed > 0) {
+            toast(`${failed} Datei(en) konnten nicht hochgeladen werden`, "warning");
+        }
+    }
+
+    // ================================================================
+    // Favorites
+    // ================================================================
+    async function toggleFavorite(pageId) {
+        const isFav  = favIds.has(pageId);
+        const method = isFav ? "DELETE" : "POST";
+        const token  = getStoredToken();
+
+        if (!token) { toast("API-Token fehlt — bitte in Einstellungen eintragen", "error"); return; }
+
+        try {
+            const res = await fetch(`/api/favorites/${pageId}`, { method, headers: apiHeaders() });
+            if (res.status === 401) { toast("Falscher API-Token — bitte prüfen", "error"); return; }
+            if (!res.ok) { const d = await res.json(); toast(`Fehler: ${errorMsg(d)}`, "error"); return; }
+
+            if (isFav) { favIds.delete(pageId); }
+            else       { favIds.add(pageId); toast("⭐ Zu Favoriten hinzugefügt", "success"); }
+
+            const p = allPages.find(p => p.id === pageId);
+            if (p) p.favorited = !isFav;
+            renderGrid();
+        } catch (e) {
+            toast("Fehler beim Speichern des Favoriten", "error");
+            console.error("toggleFavorite:", e);
+        }
+    }
+
+    // ================================================================
+    // Multi-Select
+    // ================================================================
+    function toggleSelectMode() {
+        selectMode = !selectMode;
+        document.getElementById("btn-select")?.classList.toggle("active-mode", selectMode);
+        document.getElementById("bnav-select")?.classList.toggle("active", selectMode);
+        if (!selectMode) clearSelection();
+        renderGrid();
+    }
+
+    function toggleSelect(pageId) {
+        if (selectedIds.has(pageId)) selectedIds.delete(pageId);
+        else                         selectedIds.add(pageId);
+        updateSelectToolbar();
+        renderGrid();
+    }
+
+    function clearSelection() {
+        selectedIds.clear();
+        selectMode = false;
+        document.getElementById("btn-select")?.classList.remove("active-mode");
+        document.getElementById("bnav-select")?.classList.remove("active");
+        updateSelectToolbar();
+        renderGrid();
+    }
+
+    function updateSelectToolbar() {
+        const toolbar = document.getElementById("select-toolbar");
+        const count   = document.getElementById("select-count");
+        if (selectMode && selectedIds.size > 0) {
+            toolbar.classList.add("visible");
+            count.textContent = `${selectedIds.size} ausgewählt`;
+        } else {
+            toolbar.classList.remove("visible");
+        }
+    }
+
+    async function printSelected() {
+        if (selectedIds.size === 0) return;
+        const token = getStoredToken();
+        if (!token) { toast("API-Token fehlt — bitte in Einstellungen eintragen", "error"); return; }
+        if (selectedIds.size > 20) { toast("Maximal 20 Bilder pro Batch", "error"); return; }
+
+        showPrinting(`${selectedIds.size} Bilder werden gedruckt...`);
+        try {
+            const res  = await fetch("/api/print/batch", {
+                method: "POST",
+                headers: apiHeaders(),
+                body: JSON.stringify({ page_ids: [...selectedIds] }),
+            });
+            const data = await res.json();
+            hidePrinting();
+
+            if (res.status === 401) { toast("Falscher API-Token", "error"); return; }
+
+            const ok  = data.success_count || 0;
+            const tot = (data.results || []).length;
+            if (ok === tot) toast(`${ok} Bilder erfolgreich gedruckt!`, "success");
+            else            toast(`${ok}/${tot} Bilder gedruckt (${tot - ok} Fehler)`, "warning");
+
+            (data.results || []).forEach(r => { if (r.success) printedIds.add(r.page_id); });
+            if (data.prints_today !== undefined) updateStats(data.prints_today, null);
+            clearSelection();
+            renderGrid();
+        } catch (e) {
+            hidePrinting();
+            toast("Batch-Druckfehler", "error");
+            console.error("printSelected:", e);
+        }
+    }
+
+    // ================================================================
+    // Print Actions
+    // ================================================================
+    async function printPage(pageId) {
+        showPrinting("Drucker wird angesprochen…", "");
+        try {
+            const res  = await fetch(`/api/print/${pageId}`, { method: "POST", headers: apiHeaders() });
+            const data = await res.json();
+
+            if (!data.success) {
+                hidePrinting();
+                if (res.status === 401)      toast("API-Token fehlt — bitte in Einstellungen eintragen", "error");
+                else if (res.status === 429) toast(`Tageslimit erreicht: ${errorMsg(data)}`, "warning");
+                else                         toast(`Druckfehler: ${errorMsg(data)}`, "error");
+                return;
+            }
+
+            // Job accepted — update counters immediately
+            const pageName = data.page?.name || "Ausmalbild";
+            printedIds.add(pageId);
+            updateStats(data.prints_today, data.daily_limit);
+            renderGrid();
+
+            if (data.job_id) {
+                showPrinting(`Druckt: ${pageName}`, "Warte auf Drucker…");
+                const finalState = await pollJobStatus(data.job_id, pageName);
+                hidePrinting();
+                if (finalState === "completed" || finalState === "unknown") {
+                    toast(`Fertig: ${pageName}`, "success");
+                } else if (finalState === "timeout") {
+                    toast(`Auftrag gesendet — Druckerstatus unbekannt`, "warning");
+                } else {
+                    toast(`Druckfehler bei: ${pageName}`, "error");
+                }
+            } else {
+                hidePrinting();
+                toast(`Wird gedruckt: ${pageName}`, "success");
+            }
+        } catch (e) {
+            hidePrinting();
+            toast("Druckfehler — ist der Drucker erreichbar?", "error");
+            console.error("printPage:", e);
+        }
+    }
+
+    async function printRandom(category) {
+        showPrinting("Zufälliges Bild wird gewählt…", "");
+        try {
+            const cat     = category || (currentCategory !== "all" && currentCategory !== "favorites" ? currentCategory : null);
+            const favOnly = (!category && currentCategory === "favorites");
+
+            let url = "/api/print/random";
+            const params = [];
+            if (cat)     params.push(`category=${encodeURIComponent(cat)}`);
+            if (favOnly) params.push("favorites_only=true");
+            if (params.length) url += "?" + params.join("&");
+
+            const res  = await fetch(url, { method: "POST", headers: apiHeaders() });
+            const data = await res.json();
+
+            if (!data.success) {
+                hidePrinting();
+                if (res.status === 401)      toast("API-Token fehlt — bitte in Einstellungen eintragen", "error");
+                else if (res.status === 429) toast(`Tageslimit erreicht: ${errorMsg(data)}`, "warning");
+                else                         toast(`Fehler: ${errorMsg(data)}`, "error");
+                return;
+            }
+
+            const pageName = data.page?.name || "Ausmalbild";
+            printedIds.add(data.page.id);
+            updateStats(data.prints_today, data.daily_limit);
+            renderGrid();
+
+            if (data.job_id) {
+                showPrinting(`Druckt: ${pageName}`, "Warte auf Drucker…");
+                const finalState = await pollJobStatus(data.job_id, pageName);
+                hidePrinting();
+                if (finalState === "completed" || finalState === "unknown") {
+                    toast(`Fertig: ${pageName}`, "success");
+                } else if (finalState === "timeout") {
+                    toast(`Auftrag gesendet — Druckerstatus unbekannt`, "warning");
+                } else {
+                    toast(`Druckfehler bei: ${pageName}`, "error");
+                }
+            } else {
+                hidePrinting();
+                toast(`Wird gedruckt: ${pageName}`, "success");
+            }
+        } catch (e) {
+            hidePrinting();
+            toast("Druckfehler — ist der Drucker erreichbar?", "error");
+            console.error("printRandom:", e);
+        }
+    }
+
+    function printRandomCategory(cat) { printRandom(cat); }
+
+    function downloadPage(pageId, filename) {
+        const a = document.createElement("a");
+        a.href     = `/api/pages/${pageId}/pdf`;
+        a.download = filename;
+        a.click();
+    }
+
+    // ================================================================
+    // Printing Overlay
+    // ================================================================
+    function showPrinting(text, sub = "") {
+        document.getElementById("printing-text").textContent = text;
+        document.getElementById("printing-sub").textContent  = sub;
+        document.getElementById("printing-overlay").classList.add("active");
+    }
+    function hidePrinting() {
+        document.getElementById("printing-overlay").classList.remove("active");
+        document.getElementById("printing-sub").textContent = "";
+    }
+
+    // Poll CUPS job status until terminal state; returns final state string.
+    async function pollJobStatus(jobId, pageName) {
+        const MAX_POLLS = 30;  // 30 × 4 s = 2 min ceiling
+        for (let i = 0; i < MAX_POLLS; i++) {
+            await new Promise(r => setTimeout(r, 4000));
+            try {
+                const res  = await fetch(`/api/print/job/${encodeURIComponent(jobId)}`, { headers: apiHeaders() });
+                const data = await res.json();
+                const s    = data.state || "unknown";
+                if (s === "printing") {
+                    showPrinting(`Druckt: ${pageName}`, "Seite wird ausgegeben…");
+                } else if (s === "completed" || s === "failed" || s === "timeout" || s === "unknown") {
+                    return s;
+                }
+            } catch (_) { /* network blip, keep polling */ }
+        }
+        return "timeout";
+    }
+
+    // ================================================================
+    // Stats Display
+    // ================================================================
+    function updateStats(printsToday, dailyLimit) {
+        if (printsToday !== null && printsToday !== undefined) {
+            const lim = (dailyLimit !== null && dailyLimit !== undefined)
+                ? dailyLimit
+                : document.getElementById("daily-limit")?.value || "?";
+            document.getElementById("stat-today").textContent = `🖨️ ${printsToday}/${lim} heute`;
+        }
+    }
+
+    // ================================================================
+    // Category Filter
+    // ================================================================
+    function setCategory(cat, el) {
+        currentCategory = cat;
+        document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+        if (el) {
+            el.classList.add("active");
+        } else {
+            document.querySelector(`.pill[data-cat="${cat}"]`)?.classList.add("active");
+        }
+        document.getElementById("bnav-fav")?.classList.toggle("active", cat === "favorites");
+        renderGrid();
+    }
+
+    function filterPages() { renderGrid(); }
+
+    // ================================================================
+    // Modals
+    // ================================================================
+    function openModal(id)  { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) {
+        document.getElementById(id).classList.remove("open");
+        if (id === "modal-preview") {
+            document.getElementById("preview-img").src = "";
+            previewPageId = null;
+        }
+    }
+
+    document.querySelectorAll(".modal-overlay").forEach(overlay => {
+        overlay.addEventListener("click", e => {
+            if (e.target === overlay) closeModal(overlay.id);
+        });
+    });
+
+    // ================================================================
+    // Settings
+    // ================================================================
+    async function openSettings() {
+        openModal("modal-settings");
+        document.getElementById("api-token-input").value = getStoredToken();
+        updateThemeUI();
+        await refreshPrinters();
+    }
+
+    async function refreshPrinters() {
+        const sel       = document.getElementById("printer-select");
+        const indicator = document.getElementById("printer-status-indicator");
+        sel.innerHTML   = "<option value=''>Wird geladen...</option>";
+        indicator.textContent = "";
+
+        try {
+            const res  = await fetch("/api/printers");
+            const data = await res.json();
+
+            if (data.printers.length === 0) {
+                sel.innerHTML = "<option value=''>Keine Drucker gefunden</option>";
+                indicator.innerHTML = `<span class="printer-status-dot offline"></span>Kein Drucker`;
+                return;
+            }
+
+            sel.innerHTML = data.printers.map(p =>
+                `<option value="${p.name}" ${p.is_default ? "selected" : ""}>
+                    ${p.name} — ${p.status}${p.is_default ? " (Standard)" : ""}
+                </option>`
+            ).join("");
+
+            const def = data.printers.find(p => p.is_default) || data.printers[0];
+            if (def) {
+                const dotClass = def.status === "idle" ? "idle" : def.status === "printing" ? "printing" : "unknown";
+                indicator.innerHTML = `<span class="printer-status-dot ${dotClass}"></span>${def.status}`;
+            }
+        } catch (e) {
+            sel.innerHTML = "<option value=''>Fehler beim Laden</option>";
+            indicator.innerHTML = `<span class="printer-status-dot offline"></span>Fehler`;
+            console.error("refreshPrinters:", e);
+        }
+    }
+
+    async function runDiagnostics() {
+        const setText = (id, html) => document.getElementById(id).innerHTML = html;
+        const results = document.getElementById("diag-results");
+        const logWrap = document.getElementById("diag-log-wrap");
+
+        setText("diag-ip",      "…");
+        setText("diag-9100",    "…");
+        setText("diag-631",     "…");
+        setText("diag-cups",    "…");
+        setText("diag-jobs",    "…");
+        setText("diag-lastjob", "…");
+        results.classList.remove("hidden");
+        logWrap.classList.add("hidden");
+
+        try {
+            const res = await fetch("/api/printer/diagnostics", { headers: apiHeaders() });
+            const d   = await res.json();
+
+            const ok   = (v) => `<span class="diag-ok">✓ ${v}</span>`;
+            const fail = (v) => `<span class="diag-fail">✗ ${v}</span>`;
+            const warn = (v) => `<span class="diag-warn">⚠ ${v}</span>`;
+
+            setText("diag-ip",   d.printer_ip || fail("nicht erkannt — URI prüfen"));
+            setText("diag-9100", d.port_9100_ok ? ok("erreichbar") : fail("nicht erreichbar"));
+            setText("diag-631",  d.port_631_ok  ? ok("erreichbar") : fail("nicht erreichbar"));
+
+            const cupsMap = { idle: "idle (OK)", printing: "druckt", error: "Fehler", not_found: "nicht gefunden", unknown: "unbekannt" };
+            const cupsLabel = cupsMap[d.cups_status] || d.cups_status;
+            const cupsHtml  = d.cups_status === "idle"     ? ok(cupsLabel)
+                            : d.cups_status === "printing"  ? warn(cupsLabel)
+                            : (d.cups_status === "error" || d.cups_status === "not_found") ? fail(cupsLabel)
+                            : warn(cupsLabel);
+            setText("diag-cups", cupsHtml);
+
+            setText("diag-jobs", d.active_jobs.length === 0
+                ? ok("keine (Queue leer)")
+                : warn(`${d.active_jobs.length} Job(s): ${d.active_jobs.map(j => j.job_id).join(", ")}`));
+
+            if (d.last_job) {
+                const stateMap = { completed: ok, pending: warn, printing: warn, failed: fail, timeout: warn, unknown: warn };
+                const fn = stateMap[d.last_job.state] || warn;
+                setText("diag-lastjob", `${d.last_job.job_id} — ${fn(d.last_job.state)}`);
+            } else {
+                setText("diag-lastjob", "—");
+            }
+
+            if (d.cups_error_snippet) {
+                document.getElementById("diag-log").textContent = d.cups_error_snippet;
+                logWrap.classList.remove("hidden");
+            }
+        } catch (e) {
+            setText("diag-ip", `<span class="diag-fail">Fehler: ${e.message}</span>`);
+            console.error("runDiagnostics:", e);
+        }
+    }
+
+    async function saveSettings() {
+        const printer = document.getElementById("printer-select").value;
+        const limit   = parseInt(document.getElementById("daily-limit").value) || 0;
+        const token   = document.getElementById("api-token-input").value.trim();
+
+        if (token) localStorage.setItem("maldruck_token", token);
+
+        try {
+            if (printer) {
+                const r = await fetch(`/api/printers/default?printer_name=${encodeURIComponent(printer)}`, {
+                    method: "PUT", headers: apiHeaders(),
+                });
+                if (r.status === 401) { toast("Falscher API-Token", "error"); return; }
+                if (!r.ok)            { toast("Fehler beim Speichern des Druckers", "error"); return; }
+            }
+
+            const r2 = await fetch("/api/config", {
+                method: "PUT",
+                headers: apiHeaders(),
+                body: JSON.stringify({ daily_limit: limit }),
+            });
+            if (r2.status === 401) { toast("Falscher API-Token", "error"); return; }
+            if (!r2.ok)            { toast("Fehler beim Speichern der Konfiguration", "error"); return; }
+
+            toast("Einstellungen gespeichert!", "success");
+            closeModal("modal-settings");
+            updateStats(null, limit);
+        } catch (e) {
+            toast("Fehler beim Speichern", "error");
+            console.error("saveSettings:", e);
+        }
+    }
+
+    async function rescanPages() {
+        const token = getStoredToken();
+        if (!token) { toast("API-Token fehlt — bitte in Einstellungen eintragen", "error"); return; }
+
+        try {
+            const res  = await fetch("/api/rescan", { method: "POST", headers: apiHeaders() });
+            if (res.status === 401) { toast("Falscher API-Token", "error"); return; }
+            const data = await res.json();
+            toast(`${data.total_pages} Bilder gefunden — Vorschaubilder werden generiert`, "info");
+            await loadPages();
+            pollThumbnailProgress();
+        } catch (e) {
+            toast("Scan fehlgeschlagen", "error");
+            console.error("rescanPages:", e);
+        }
+    }
+
+    function testPrint() {
+        if (allPages.length > 0) printPage(allPages[0].id);
+        else toast("Keine Bilder vorhanden", "error");
+    }
+
+    // ================================================================
+    // Backup / Restore
+    // ================================================================
+    async function downloadBackup() {
+        const token = getStoredToken();
+        if (!token) { toast("API-Token fehlt", "error"); return; }
+
+        try {
+            const res = await fetch("/api/backup", { headers: { "X-API-Token": token } });
+            if (res.status === 401) { toast("Falscher API-Token", "error"); return; }
+            if (!res.ok) { toast("Backup fehlgeschlagen", "error"); return; }
+
+            const blob     = await res.blob();
+            const filename = res.headers.get("content-disposition")?.match(/filename="?([^"]+)"?/)?.[1]
+                           || "maldruck-backup.json";
+            const a = document.createElement("a");
+            a.href     = URL.createObjectURL(blob);
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(a.href);
+        } catch (e) {
+            toast("Backup fehlgeschlagen", "error");
+            console.error("downloadBackup:", e);
+        }
+    }
+
+    async function restoreBackup(input) {
+        const file  = input.files[0];
+        input.value = "";
+        if (!file) return;
+
+        const token = getStoredToken();
+        if (!token) { toast("API-Token fehlt", "error"); return; }
+
+        if (!confirm(`Backup aus "${file.name}" wiederherstellen?\nAktueller Verlauf und Favoriten werden überschrieben.`)) return;
+
+        try {
+            const text = await file.text();
+            const body = JSON.parse(text);
+
+            const res  = await fetch("/api/restore", {
+                method: "POST",
+                headers: apiHeaders(),
+                body: JSON.stringify(body),
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+                toast(`Wiederhergestellt: ${data.history} Einträge, ${data.favorites} Favoriten`, "success");
+                await loadPages();
+                await loadHistoryIds();
+                renderGrid();
+            } else {
+                toast(`Fehler: ${errorMsg(data)}`, "error");
+            }
+        } catch (e) {
+            toast("Backup-Datei konnte nicht gelesen werden", "error");
+            console.error("restoreBackup:", e);
+        }
+    }
+
+    // ================================================================
+    // Stats Modal — Heatmap + Leaderboard + History
+    // ================================================================
+    async function openStats() {
+        openModal("modal-stats");
+        // Reset to loading state
+        document.getElementById("heatmap").innerHTML       = '<p class="muted">Wird geladen...</p>';
+        document.getElementById("leaderboard").innerHTML   = '<li class="muted">Wird geladen...</li>';
+        document.getElementById("stats-history").innerHTML = '<li class="muted">Wird geladen...</li>';
+        await loadStats();
+    }
+
+    async function loadStats() {
+        try {
+            const [heatRes, lbRes, histRes] = await Promise.all([
+                fetch("/api/stats/heatmap"),
+                fetch("/api/stats/leaderboard?limit=10"),
+                fetch("/api/history?limit=50"),
+            ]);
+            const heatData = await heatRes.json();
+            const lbData   = await lbRes.json();
+            const histData = await histRes.json();
+
+            renderHeatmap(heatData.daily_counts);
+            renderLeaderboard(lbData.leaderboard);
+            renderStatsHistory(histData.history);
+
+            // Sync printed IDs
+            printedIds = new Set(histData.history.map(h => h.page_id));
+        } catch (e) {
+            toast("Fehler beim Laden der Statistiken", "error");
+            console.error("loadStats:", e);
+        }
+    }
+
+    function renderHeatmap(dailyCounts) {
+        const el    = document.getElementById("heatmap");
+        const today = new Date();
+        const days  = 90;
+        const cells = [];
+
+        for (let i = days - 1; i >= 0; i--) {
+            const d   = new Date(today);
+            d.setDate(d.getDate() - i);
+            const key   = d.toISOString().split("T")[0];
+            const count = dailyCounts[key] || 0;
+            const level = count === 0 ? 0 : count === 1 ? 1 : count <= 3 ? 2 : count <= 6 ? 3 : 4;
+            cells.push(`<div class="heat-cell heat-${level}" title="${key}: ${count} Drucke"></div>`);
+        }
+
+        el.innerHTML = `
+            <div class="heatmap-row">${cells.join("")}</div>
+            <div class="heatmap-legend">
+                <span>Wenig</span>
+                <div class="heat-cell heat-0"></div>
+                <div class="heat-cell heat-1"></div>
+                <div class="heat-cell heat-2"></div>
+                <div class="heat-cell heat-3"></div>
+                <div class="heat-cell heat-4"></div>
+                <span>Viel</span>
+            </div>`;
+    }
+
+    function renderLeaderboard(leaderboard) {
+        const el = document.getElementById("leaderboard");
+        if (!leaderboard || leaderboard.length === 0) {
+            el.innerHTML = '<li class="muted" style="padding:0.5rem 0">Noch nichts gedruckt</li>';
+            return;
+        }
+
+        const MEDALS = ["🥇", "🥈", "🥉"];
+        el.innerHTML = leaderboard.map((item, i) => `
+            <li class="lb-item">
+                <span class="lb-rank">${MEDALS[i] || (i + 1)}</span>
+                ${item.thumbnail
+                    ? `<img class="lb-thumb" src="${item.thumbnail}" alt=""
+                             onerror="this.style.display='none'">`
+                    : ""}
+                <div class="lb-info">
+                    <div class="lb-name" title="${item.page_name}">${item.page_name}</div>
+                    <div class="lb-cat">${item.category}</div>
+                </div>
+                <span class="lb-count">${item.print_count}×</span>
+            </li>
+        `).join("");
+    }
+
+    function renderStatsHistory(history) {
+        const el = document.getElementById("stats-history");
+        if (!history || history.length === 0) {
+            el.innerHTML = '<li class="muted" style="padding:0.5rem 0">Noch nichts gedruckt 🎨</li>';
+            return;
+        }
+
+        el.innerHTML = history.map(h => `
+            <li class="history-item">
+                <span class="history-name" title="${h.page_name}">${h.page_name}</span>
+                <span class="history-time">${new Date(h.timestamp).toLocaleString("de-DE")}</span>
+                <button type="button" class="btn btn-outline btn-sm"
+                        onclick="printPage('${h.page_id}')" title="Erneut drucken">🔄</button>
+            </li>
+        `).join("");
+    }
+
+    // ================================================================
+    // Service Worker (PWA)
+    // ================================================================
+    if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/sw.js")
+            .then(reg  => console.log("[SW] Registered:", reg.scope))
+            .catch(err => console.warn("[SW] Failed:", err));
+    }
+
+    // ================================================================
+    // Init
+    // ================================================================
+    (async function init() {
+        updateThemeUI();
+        await loadHistoryIds();
+        await loadPages();
+        pollThumbnailProgress();
+    })();
+</script>
+</body>
+</html>

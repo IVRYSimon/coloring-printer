@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.env
+.env.local
+
+# Thumbnails (generated at runtime)
+app/static/thumbnails/*
+!app/static/thumbnails/.gitkeep
+
+# Runtime config (generated at runtime, contains state)
+app/config/
+
+# Docker override (local customization)
+docker-compose.override.yml
+
+# OS
+.DS_Store
+Thumbs.db

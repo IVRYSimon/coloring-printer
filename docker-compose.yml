@@ -1,0 +1,87 @@
+###############################################
+#  MalDruck - Ausmalbilder Drucker
+#  Docker Compose für Proxmox / LXC / Docker
+###############################################
+
+services:
+  maldruck:
+    build: .
+    container_name: maldruck
+    restart: unless-stopped
+
+    ports:
+      - "80:8000"       # Web UI + API  (http://server-ip/)
+      - "6310:631"      # CUPS Admin (optional, zum Drucker einrichten)
+
+    volumes:
+      # NFS Share mit Ausmalbildern (read-only)
+      - /mnt/nfs/media/ausmalbilder:/data/coloring-pages:ro
+      # Persistente Konfig + Thumbnails
+      - maldruck-config:/app/config
+      - maldruck-thumbnails:/app/static/thumbnails
+      # Writable upload directory for drag & drop uploads
+      - maldruck-uploads:/data/uploads
+
+    environment:
+      # API Token für Home Assistant (ÄNDERN!)
+      - API_TOKEN=dein-sicheres-token-hier
+
+      # Tageslimit für Ausdrucke (0 = kein Limit)
+      - DAILY_LIMIT=10
+
+      # Drucker: HP P1606dn via IPP
+      - PRINTER_URI=ipp://10.0.0.41:631/ipp/print
+      - PRINTER_NAME=HP_P1606dn
+
+      # Log Level (DEBUG, INFO, WARNING, ERROR)
+      - LOG_LEVEL=INFO
+
+      # CUPS Admin password (user: root)
+      - CUPS_PASSWORD=maldruck-cups
+
+      # Home Assistant Webhook (optional)
+      # After every successful print, MalDruck will POST JSON to this URL:
+      # {"page_name":"...", "category":"...", "prints_today":N, "message_tts":"..."}
+      # Leave empty or remove to disable.
+      # - HA_WEBHOOK_URL=http://homeassistant.local:8123/api/webhook/maldruck-print
+
+    # Resource limits — prevent thumbnail generation from spiking the host
+    mem_limit: 512m
+    cpus: "1.0"
+
+    # Für Druckererkennung via mDNS/Avahi:
+    # Option A: Host-Netzwerk (einfach, aber teilt alle Ports)
+    # network_mode: host
+
+    # Option B: Macvlan (empfohlen für dein Setup)
+    # networks:
+    #   macvlan:
+    #     ipv4_address: 192.168.1.xxx
+
+    # Für Avahi/mDNS Druckererkennung im Bridge-Modus:
+    # (ohne host/macvlan funktioniert mDNS-Discovery nicht,
+    #  aber IPP-Druck über direkte IP funktioniert trotzdem)
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  maldruck-config:
+  maldruck-thumbnails:
+  maldruck-uploads:
+
+# ---- Optional: Macvlan Netzwerk ----
+# Auskommentieren und anpassen wenn du Avahi-Discovery brauchst
+#
+# networks:
+#   macvlan:
+#     driver: macvlan
+#     driver_opts:
+#       parent: eth0    # Dein Netzwerk-Interface
+#     ipam:
+#       config:
+#         - subnet: 192.168.1.0/24
+#           gateway: 192.168.1.1
