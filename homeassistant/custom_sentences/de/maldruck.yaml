@@ -1,16 +1,15 @@
 # ============================================
 # MalDruck - Custom Sentences für HA Assist
 # ============================================
-# 
+#
 # Datei ablegen unter:
 #   config/custom_sentences/de/maldruck.yaml
 #
-# Damit kann deine Tochter per Sprache sagen:
+# Dann HA neu starten. Beispielbefehle:
 #   "Drucke ein Ausmalbild"
 #   "Ich will ein Tierbild ausmalen"
-#   "Drucke mir ein Prinzessinnenbild"
+#   "Drucke mir ein Pferdbild"
 #   "Wie viele Ausmalbilder gibt es?"
-#
 
 language: "de"
 
@@ -51,43 +50,51 @@ intents:
           - "wie viele ausmalbilder gibt es"
           - "wie viele bilder gibt es"
           - "wie viele bilder habe ich heute gedruckt"
-          - "wie viele ausmalbilder habe ich"
-          - "maldruck status"
-          - "ausmalbilder status"
           - "darf ich noch drucken"
+          - "maldruck status"
 
 lists:
   category:
     values:
+      # Tiere
       - in: "tier"
         out: "Tiere"
       - in: "tiere"
         out: "Tiere"
+      - in: "tierbild"
+        out: "Tiere"
+      # Pferde
+      - in: "pferd"
+        out: "Pferde"
+      - in: "pferde"
+        out: "Pferde"
+      - in: "pferdbild"
+        out: "Pferde"
+      # Prinzessin
       - in: "prinzessin"
-        out: "Prinzessinnen"
+        out: "Prinzessin"
+      - in: "prinzessinnenbild"
+        out: "Prinzessin"
       - in: "prinzessinnen"
-        out: "Prinzessinnen"
-      - in: "einhorn"
-        out: "Einhoerner"
-      - in: "einhörner"
-        out: "Einhoerner"
-      - in: "auto"
-        out: "Fahrzeuge"
-      - in: "fahrzeug"
-        out: "Fahrzeuge"
-      - in: "dinosaurier"
-        out: "Dinosaurier"
-      - in: "dino"
-        out: "Dinosaurier"
-      - in: "blume"
-        out: "Blumen"
-      - in: "blumen"
-        out: "Blumen"
-      - in: "mandala"
-        out: "Mandalas"
-      - in: "weihnachten"
-        out: "Weihnachten"
-      - in: "ostern"
-        out: "Ostern"
-      - in: "halloween"
-        out: "Halloween"
+        out: "Prinzessin"
+      # Bauernhof
+      - in: "bauernhof"
+        out: "Bauernhof"
+      - in: "bauernhofbild"
+        out: "Bauernhof"
+      # Regenbogen
+      - in: "regenbogen"
+        out: "Regenbogen"
+      - in: "regenbogenbild"
+        out: "Regenbogen"
+      # Feen / Elfen
+      - in: "fee"
+        out: "Feen Elfen"
+      - in: "feen"
+        out: "Feen Elfen"
+      - in: "elfe"
+        out: "Feen Elfen"
+      - in: "elfen"
+        out: "Feen Elfen"
+      - in: "feenbild"
+        out: "Feen Elfen"

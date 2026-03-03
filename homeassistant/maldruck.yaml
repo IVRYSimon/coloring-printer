@@ -1,8 +1,13 @@
 ###############################################
 #  MalDruck - Home Assistant Integration
-#  
-#  Diese Konfiguration in deine HA config
-#  einbinden (configuration.yaml oder packages)
+#
+#  Anpassen und in HA einbinden:
+#    - configuration.yaml: !include maldruck.yaml
+#    - oder direkt in configuration.yaml einfügen
+#
+#  Vorher anpassen:
+#    - MALDRUCK_URL  → IP/Hostname des MalDruck-Servers
+#    - X-API-Token   → Wert aus docker-compose.yml API_TOKEN
 ###############################################
 
 # ============================================
@@ -10,21 +15,21 @@
 # ============================================
 rest_command:
   maldruck_print_random:
-    url: "http://192.168.1.xxx:8470/api/print/random"
+    url: "http://10.0.9.94/api/print/random"
     method: POST
     headers:
       X-API-Token: "dein-sicheres-token-hier"
     content_type: "application/json"
 
   maldruck_print_random_category:
-    url: "http://192.168.1.xxx:8470/api/print/random?category={{ category }}"
+    url: "http://10.0.9.94/api/print/random?category={{ category }}"
     method: POST
     headers:
       X-API-Token: "dein-sicheres-token-hier"
     content_type: "application/json"
 
   maldruck_print_page:
-    url: "http://192.168.1.xxx:8470/api/print/{{ page_id }}"
+    url: "http://10.0.9.94/api/print/{{ page_id }}"
     method: POST
     headers:
       X-API-Token: "dein-sicheres-token-hier"
@@ -37,7 +42,7 @@ rest_command:
 sensor:
   - platform: rest
     name: "MalDruck Stats"
-    resource: "http://192.168.1.xxx:8470/api/stats"
+    resource: "http://10.0.9.94/api/stats"
     json_attributes:
       - total_pages
       - total_prints
@@ -51,7 +56,7 @@ sensor:
 
   - platform: rest
     name: "MalDruck Health"
-    resource: "http://192.168.1.xxx:8470/api/health"
+    resource: "http://10.0.9.94/api/health"
     json_attributes:
       - nfs_mount
       - printer_configured
@@ -95,13 +100,13 @@ script:
     sequence:
       - action: rest_command.maldruck_print_random
         response_variable: print_result
-      
-      # TTS-Ansage auf dem gewünschten Speaker
+
+      # TTS-Ansage — media_player anpassen!
       - action: tts.speak
         target:
-          entity_id: tts.google_translate  # oder dein TTS-Service
+          entity_id: tts.google_translate   # oder dein TTS-Service
         data:
-          media_player_entity_id: media_player.kinderzimmer  # ANPASSEN!
+          media_player_entity_id: media_player.kinderzimmer   # ANPASSEN
           message: >
             {% if print_result.status == 200 %}
               Ich drucke dir jetzt ein Ausmalbild! Viel Spaß beim Ausmalen!
@@ -113,25 +118,26 @@ script:
 
   maldruck_category_print:
     alias: "Ausmalbild nach Kategorie drucken"
-    description: "Druckt ein zufälliges Bild aus einer bestimmten Kategorie"
     fields:
       category:
-        description: "Die Kategorie (z.B. Tiere, Prinzessinnen)"
+        description: "Kategorie (Tiere, Pferde, Prinzessin, Bauernhof, Regenbogen, Feen Elfen)"
         example: "Tiere"
     sequence:
       - action: rest_command.maldruck_print_random_category
         data:
           category: "{{ category }}"
         response_variable: print_result
-      
+
       - action: tts.speak
         target:
           entity_id: tts.google_translate
         data:
-          media_player_entity_id: media_player.kinderzimmer
+          media_player_entity_id: media_player.kinderzimmer   # ANPASSEN
           message: >
             {% if print_result.status == 200 %}
               Super! Ich drucke dir ein {{ category }}-Ausmalbild!
+            {% elif print_result.status == 429 %}
+              Du hast heute schon genug gedruckt. Morgen darfst du wieder!
             {% else %}
               Ich konnte leider kein {{ category }}-Bild finden.
             {% endif %}
@@ -145,36 +151,28 @@ automation:
   - alias: "MalDruck Smart Button"
     description: "Druckt ein Ausmalbild wenn der Smart Button gedrückt wird"
     trigger:
-      # ANPASSEN: Dein Smart Button Entity
-      # Beispiele für verschiedene Button-Typen:
-      
-      # Zigbee Button (z.B. IKEA TRADFRI, Aqara):
+      # Zigbee Button (z.B. IKEA TRADFRI, Aqara) — device_id anpassen:
       - platform: device
         device_id: "DEIN_BUTTON_DEVICE_ID"
         domain: zha
         type: remote_button_short_press
         subtype: button_1
 
-      # Oder: State-basierter Trigger
+      # Alternativ: State-Trigger
       # - platform: state
       #   entity_id: binary_sensor.maldruck_button
       #   to: "on"
-      
-      # Oder: MQTT Button
-      # - platform: mqtt
-      #   topic: "zigbee2mqtt/maldruck_button/action"
-      #   payload: "single"
-    
+
     condition:
-      # Optional: Nur tagsüber (8-20 Uhr)
+      # Optional: Nur tagsüber
       - condition: time
         after: "08:00:00"
         before: "20:00:00"
-    
+
     action:
       - action: script.maldruck_random_print
 
-  # ---- Doppelklick: Kategorie-Menü ----
+  # ---- Doppelklick: Tier-Bild ----
   - alias: "MalDruck Button Doppelklick"
     trigger:
       - platform: device
@@ -183,7 +181,6 @@ automation:
         type: remote_button_double_press
         subtype: button_1
     action:
-      # Bei Doppelklick z.B. Tier-Ausmalbild
       - action: script.maldruck_category_print
         data:
           category: "Tiere"
@@ -192,12 +189,9 @@ automation:
 # ============================================
 # Voice Assistant / Conversation Integration
 # ============================================
-# 
-# Für die Sprachsteuerung via HA Assist / Alexa / Google:
 #
-# Option 1: Intent Scripts (empfohlen für HA Assist)
-# --------------------------------------------------
-# In deiner intent_script.yaml oder configuration.yaml:
+# Intent Scripts (für HA Assist Custom Sentences):
+# Voraussetzung: custom_sentences/de/maldruck.yaml muss eingebunden sein
 
 intent_script:
   MalDruckPrint:
@@ -217,32 +211,19 @@ intent_script:
   MalDruckStatus:
     speech:
       text: >
-        Es gibt {{ states('sensor.maldruck_verfugbare_bilder') }} Ausmalbilder.
-        Heute wurden {{ states('sensor.maldruck_ausdrucke_heute') }} von 
-        {{ states('sensor.maldruck_tageslimit') }} Bildern gedruckt.
-
-# 
-# Option 2: Custom Sentences (für HA Voice / Assist Pipeline)
-# -----------------------------------------------------------
-# Erstelle die Datei: custom_sentences/de/maldruck.yaml
-# (siehe maldruck_sentences.yaml in diesem Projekt)
-#
-# Option 3: Wenn du einen LLM-basierten Conversation Agent nutzt
-# (z.B. OpenAI, Local LLama), kannst du MalDruck als
-# "Exposed Entity" freigeben und der Agent kann direkt
-# die Scripts aufrufen.
+        Es gibt {{ state_attr('sensor.maldruck_stats', 'total_pages') }} Ausmalbilder.
+        Heute wurden {{ state_attr('sensor.maldruck_stats', 'prints_today') }} von
+        {{ state_attr('sensor.maldruck_stats', 'daily_limit') }} Bildern gedruckt.
 
 
 # ============================================
 # Lovelace Dashboard Card (Beispiel)
 # ============================================
-# 
-# Füge diese Card zu deinem Dashboard hinzu:
 #
 # type: vertical-stack
 # cards:
 #   - type: entities
-#     title: "🎨 MalDruck"
+#     title: "MalDruck"
 #     entities:
 #       - entity: sensor.maldruck_ausdrucke_heute
 #         name: "Heute gedruckt"
@@ -252,16 +233,15 @@ intent_script:
 #         name: "Letztes Bild"
 #       - entity: sensor.maldruck_health
 #         name: "System Status"
-#   
+#
 #   - type: button
-#     name: "🎲 Zufälliges Ausmalbild drucken"
+#     name: "Zufälliges Ausmalbild drucken"
 #     icon: mdi:dice-multiple
 #     tap_action:
 #       action: call-service
 #       service: script.maldruck_random_print
-#     entity: script.maldruck_random_print
 #
 #   - type: iframe
-#     url: "http://192.168.1.xxx:8470"
+#     url: "http://10.0.9.94"
 #     aspect_ratio: "16:9"
 #     title: "Ausmalbild-Galerie"
