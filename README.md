@@ -1,6 +1,11 @@
 # MalDruck — Ausmalbilder-Drucker
 
+[![GitHub Release](https://img.shields.io/github/release/IVRYSimon/coloring-printer.svg)](https://github.com/IVRYSimon/coloring-printer/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Ein self-hosted Ausmalbilder-Manager mit Web-Galerie, Druckfunktion und Home Assistant Integration. Perfekt für Kinder, die selbstständig Ausmalbilder drucken wollen.
+
+> **Home Assistant Integration:** [homeassistant-maldruck](https://github.com/IVRYSimon/homeassistant-maldruck) — HACS-installierbar, keine YAML-Konfiguration nötig.
 
 ## Features
 
